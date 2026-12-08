@@ -32,7 +32,7 @@ Because the catalog stores only a pointer, every committed write swaps that poin
 Make sure that you have the following:
 
 - An AWS account and an S3 bucket that you can write to.
-- Java 8, 11, or 17.
+- Java 17. Apache Iceberg 1.11 and later require Java 17 or later.
 - Apache Spark 3.5 built for Scala 2.12, which is the default Spark 3.5 download. This tutorial uses Apache Iceberg 1.12.0, which supports Spark 3.5.
 - AWS credentials that the AWS default credential provider chain can find, such as environment variables, a profile in `~/.aws/credentials`, or an IAM role.
 - The `AWS_REGION` environment variable set to the Region of your bucket, for example `us-east-1`.
