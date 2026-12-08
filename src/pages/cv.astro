@@ -2,55 +2,57 @@
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const highlights = [
-  { value: '18 yrs', label: 'platform & developer documentation' },
-  { value: '10', label: 'AI assistants shipped to a writing team' },
-  { value: '80%', label: 'faster first drafts; 70% shorter reviews' },
+  { value: '18 yrs', label: 'enterprise and developer documentation' },
+  { value: '10', label: 'production AI documentation skills' },
+  { value: '80%', label: 'faster first drafts, 70% shorter reviews' },
   { value: '700+', label: 'DITA topics across 4 cloud product lines' },
 ];
-
 const roles = [
   {
     title: 'Staff Technical Writer', company: 'Salesforce', dates: 'Jan 2025 – Present',
     points: [
-      'Built ten production Slackbot AI skills for content writers using RAG, MCP, and agentic workflows, including Release Notes Assistant, Epic Analyzer, and Review Comment Resolver.',
-      'Reduced first-draft time by 80% and review cycles by 70% through AI-powered documentation workflows; presented at Salesforce AI Expo.',
-      'Led a documentation strategy adopted at VP level under a CEO-priority initiative, and delivered a Triage documentation framework validated at director level; led two senior writers and contractor teams.',
+      'Own documentation for four enterprise cloud product lines, including setup guides, configuration references, runbooks, quickstarts, and release notes.',
+      'Built a docs-as-code proof of concept in two weeks using Markdown, Git, and GitHub to help evaluate a content migration path for the documentation platform.',
+      'Designed and deployed 10 production AI skills for the writing team using RAG, MCP, and agentic search. The skills cut first-draft time by 80 percent and review cycles by 70 percent.',
+      'Maintain 700+ DITA topics with structured metadata and taxonomy for single-source publishing, and streamlined DITA and Perforce workflows to cut update turnaround by 20 percent.',
+      'Lead two writers and contractors, and present documentation and AI initiatives at VP and GM reviews and at the Salesforce AI Expo.',
     ],
   },
   {
     title: 'Developer Experience Technical Writer', company: 'Intel Corporation', dates: 'Aug 2021 – Nov 2024',
     points: [
-      'Led documentation for IoT, edge computing, and AI and ML platforms; authored Python code samples for AI SDK integrations and UI text aligned with Responsible AI guidelines.',
-      'Reduced developer onboarding time by 25% through restructured API references and troubleshooting guides; managed a team of four writers and represented docs at VP and GM stakeholder reviews.',
+      'Managed a team of four technical writers across the Intel Tiber Edge and OpenVINO documentation portfolio.',
+      'Wrote Docker-based deployment guides and contributed to Kubernetes and Helm deployment and configuration documentation for the Intel Tiber Edge platform.',
+      'Owned deployment guides, configuration references, CLI and API references, and troubleshooting runbooks for edge AI workflows, including Amazon S3 storage configuration.',
+      'Built reusable Sphinx and Markdown templates in a Git-based docs-as-code workflow, which reduced writer onboarding time by 30 percent.',
     ],
   },
   {
-    title: 'Senior Technical Writer', company: 'Rakuten', dates: 'Feb 2021 – Jul 2021',
+    title: 'Senior Technical Writer', company: 'Rakuten Symphony', dates: 'Feb 2021 – Jul 2021',
     points: [
-      'Created developer and DevOps documentation for Big Data platforms; collaborated with cross-functional teams on content strategy and UI copy standards.',
+      'Authored architecture and configuration documentation for a mobile AI and data platform built on Apache Kafka, Apache Spark, and Amazon S3.',
+      'Produced benchmarking documentation and white papers, and improved user onboarding by 20 percent with developer tutorials for DevOps workflows.',
     ],
   },
   {
     title: 'Senior Technical Writer', company: 'Netcracker Technology', dates: 'Oct 2018 – Jan 2021',
     points: [
-      'Managed documentation for cloud services and network management platforms, ensuring consistent delivery across multiple product lines.',
-      'Aligned documentation with Google developer style guidelines and adopted docs-as-code workflows using Git and Confluence for version-controlled delivery.',
+      'Established documentation processes mapped to customer project milestones, and led the team on customer-facing deliverables.',
+      'Standardized editorial processes with reusable templates, which cut review cycles by 30 percent, and aligned documentation with the Google developer documentation style guide.',
     ],
   },
 ];
-
 const projects = [
-  { title: 'DocPilot', body: 'Open-source Python docs pipeline with GitHub Actions CI/CD and multi-agent generation, built with Cursor and Claude Code.' },
-  { title: 'Token Mastery', body: 'Self-paced LLM context-engineering course: 6 modules, 21 lessons, published as an interactive web app.' },
-  { title: 'Custom MCP server', body: 'Personal AI knowledge base built on the Model Context Protocol.' },
+  { title: 'Writing sample: Apache Iceberg on Amazon S3', body: 'Google-style tutorial on creating Iceberg tables with the AWS Glue Data Catalog and Spark SQL.', href: 'blog/iceberg-tables-on-s3-with-glue/' },
+  { title: 'DocPilot', body: 'Open-source Python docs pipeline with GitHub Actions CI/CD and multi-agent generation.' },
+  { title: 'Token Mastery', body: 'Self-paced LLM context-engineering course with 6 modules and 21 lessons, published as an interactive web app.' },
 ];
-
 const skills = [
-  { group: 'AI & Knowledge Systems', items: 'RAG, MCP, agentic search, prompt engineering, HITL workflows, AI guardrails, LLM evaluation' },
-  { group: 'Docs-as-Code & ContentOps', items: 'Git, GitHub Actions, CI/CD, one-click publishing, headless CMS, Markdown, reStructuredText, Sphinx, AsciiDoc' },
-  { group: 'Authoring', items: 'DITA, Oxygen XML, Arbortext, FrameMaker, Confluence, Swagger' },
-  { group: 'Programming', items: 'Python, JavaScript, HTML, CSS, basic C/C++' },
-  { group: 'Architecture', items: 'Information architecture, taxonomy, metadata, single-source publishing, content governance, ContentOps' },
+  { group: 'Data platforms', items: 'Data lakes, data pipelines (ETL and ELT), streaming ingestion, Apache Kafka, Apache Spark, Amazon S3, relational databases' },
+  { group: 'Deployment', items: 'Docker, Kubernetes, Helm' },
+  { group: 'Docs-as-code', items: 'Markdown, Git, GitHub, GitHub Actions CI/CD, Sphinx, Hugo, Read the Docs, Jira' },
+  { group: 'Structured authoring', items: 'DITA XML, metadata, taxonomy, single-source publishing, Oxygen XML' },
+  { group: 'AI and automation', items: 'RAG, MCP, agentic search, Agentforce, CrewAI' },
 ];
 ---
 
@@ -140,7 +142,7 @@ const skills = [
         <div>
           <h1 class="cv-name">Kamal Raj</h1>
           <div class="cv-role">Staff Technical Writer</div>
-          <div class="cv-sub">Platform Documentation · Developer Content Systems · AI Tooling</div>
+          <div class="cv-sub">Data Platforms · Cloud · Docs-as-Code</div>
         </div>
         <div class="cv-contact mono">
           <div>kamal.raj2181@gmail.com</div>
@@ -150,7 +152,7 @@ const skills = [
       </header>
 
       <section class="cv-summary">
-        Senior technical writer with 18 years across platform documentation, developer tooling, and AI-augmented content systems. I own developer documentation end to end for cloud and AI platforms, build docs-as-code pipelines, and most recently designed a suite of ten AI assistants that cut a writing team's first-draft time by 80%. Equal parts writer, information architect, and builder.
+        Staff technical writer with 18 years of experience documenting enterprise cloud applications, databases, data platforms, and developer tools for global enterprise customers. Documented the architecture and configuration of a mobile AI and data platform built on Apache Kafka, Apache Spark, and Amazon S3, and contributed to Kubernetes and Helm deployment documentation for Intel Tiber Edge. Works in docs-as-code environments with Markdown, Git, GitHub, and CI/CD, and builds AI tools that shorten documentation workflows.
       </section>
 
       <div class="cv-highlights">
@@ -173,7 +175,7 @@ const skills = [
             </ul>
           </div>
         ))}
-        <div class="cv-earlier">Earlier: Senior Technical Writer at AgilePoint (2017–2018) and Evolving Systems (2015–2016); Technical Writer at Novell Software Development (2014–2015) and Oracle India (2011–2014); Product Information Specialist at Unisys India (2010–2011); Technical Writer at Phantasm Games Studio (2008–2010).</div>
+        <div class="cv-earlier">Earlier: Senior Technical Writer at AgilePoint (2017–2018), independent consultant (2017), and Senior Technical Writer at Evolving Systems (2015–2016). Technical Writer at Novell Software Development (2014–2015), Oracle India (2011–2014), Unisys Global Services (2010–2011), and Phantasm Games Studio (2008–2010).</div>
       </section>
 
       <div class="cv-two">
@@ -181,7 +183,7 @@ const skills = [
           <h2 class="cv-h2">Independent Projects</h2>
           {projects.map(p => (
             <div style="margin-bottom:10px;">
-              <div class="cv-proj-t">{p.title}</div>
+              <div class="cv-proj-t">{p.href ? <a href={`${base}/${p.href}`}>{p.title}</a> : p.title}</div>
               <div class="cv-proj-b">{p.body}</div>
             </div>
           ))}
