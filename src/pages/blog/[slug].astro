@@ -42,5 +42,17 @@ const { Content } = await render(post);
   .cs-prose :global(p) { margin: 0 0 1rem; }
   .cs-prose :global(a) { color: var(--cds-link-primary); }
   .cs-prose :global(code) { font-family: 'IBM Plex Mono', monospace; font-size: 0.875em; background: var(--cds-layer-01); padding: 2px 6px; }
-  .cs-prose :global(pre) { background: var(--cds-layer-01); padding: 1rem; overflow-x: auto; }
+  .cs-prose :global(pre) { background: var(--cds-layer-01); padding: 1rem; overflow-x: auto; margin: 0 0 1.25rem; }
+  .cs-prose :global(blockquote) { border-left: 3px solid var(--cds-link-primary); background: var(--cds-layer-01); padding: 1rem 1.25rem; margin: 0 0 2rem; font-size: 0.9rem; }
+  .cs-prose :global(blockquote p:last-child) { margin-bottom: 0; }
+  .cs-prose :global(:not(pre) > code) { overflow-wrap: anywhere; }
+  .cs-prose :global(pre code) { background: none; padding: 0; font-size: 0.85em; }
+  .cs-prose :global(ul), .cs-prose :global(ol) { margin: 0 0 1.25rem; padding-left: 1.5rem; }
+  .cs-prose :global(ul) { list-style: disc; }
+  .cs-prose :global(ol) { list-style: decimal; }
+  .cs-prose :global(li) { margin: 0 0 0.5rem; }
+  .cs-prose :global(li > pre) { margin-top: 0.75rem; }
+  .cs-prose :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 1.5rem; font-size: 0.9rem; display: block; overflow-x: auto; }
+  .cs-prose :global(th), .cs-prose :global(td) { border: 1px solid var(--cds-border-subtle); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+  .cs-prose :global(th) { background: var(--cds-layer-01); color: var(--cds-text-primary); font-weight: 600; }
 </style>

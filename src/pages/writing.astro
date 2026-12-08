@@ -132,6 +132,8 @@ docker ps                          # confirm containers are up
 </Layout>
 
 <style>
+  .ws__doc :global(:not(pre) > code) { overflow-wrap: anywhere; }
+  .ws__doc :global(table) { display: block; overflow-x: auto; max-width: 100%; }
   .ws__wrap { max-width: 860px; }
   .ws__head { margin-bottom: var(--sp-09); }
   .ws__head .type-h2 { margin: var(--sp-04) 0 var(--sp-05); }
