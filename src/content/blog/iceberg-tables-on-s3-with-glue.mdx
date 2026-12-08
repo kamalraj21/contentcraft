@@ -1,0 +1,258 @@
+---
+title: "Create an Apache Iceberg table on Amazon S3 with the AWS Glue Data Catalog"
+pubDate: "2026-12-08"
+description: "A tutorial writing sample: register an Iceberg table in the AWS Glue Data Catalog, store it in an S3 data lake, and query it with Spark SQL, including time travel."
+author: "Kamal Raj"
+---
+
+This tutorial shows you how to create an Apache Iceberg table in an Amazon S3 data lake, register it in the AWS Glue Data Catalog, and query it with Apache Spark SQL. It's for data engineers and analysts who already store data in Amazon S3 and want transactional tables that several query engines can read.
+
+## Overview
+
+In this tutorial, you do the following:
+
+1. Connect Spark SQL to the AWS Glue Data Catalog as an Iceberg catalog.
+2. Create a namespace and a partitioned Iceberg table.
+3. Insert, update, and query rows.
+4. Query an earlier version of the table by using time travel.
+
+The tutorial uses three components. Each one has a single job:
+
+| Component | Role in this tutorial |
+| --- | --- |
+| Apache Spark SQL | Runs the SQL statements and writes data files. |
+| AWS Glue Data Catalog | Stores each table's name and a pointer to its current Iceberg metadata file. |
+| Amazon S3 | Stores the table's data files (Parquet) and metadata files. |
+
+Because the catalog stores only a pointer, every committed write swaps that pointer in one atomic step. Readers see either the old version of the table or the new one, never a partial write.
+
+## Before you begin
+
+Make sure that you have the following:
+
+- An AWS account and an S3 bucket that you can write to.
+- Java 8, 11, or 17.
+- Apache Spark 3.5 built for Scala 2.12, which is the default Spark 3.5 download. This tutorial uses Apache Iceberg 1.12.0, which supports Spark 3.5.
+- AWS credentials that the AWS default credential provider chain can find, such as environment variables, a profile in `~/.aws/credentials`, or an IAM role.
+- The `AWS_REGION` environment variable set to the Region of your bucket, for example `us-east-1`.
+
+### Grant IAM permissions
+
+The identity that runs Spark needs permission to manage Glue databases and tables and to read and write objects under the warehouse prefix. Attach the following policy to that identity:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GlueCatalogAccess",
+      "Effect": "Allow",
+      "Action": [
+        "glue:CreateDatabase",
+        "glue:GetDatabase",
+        "glue:GetDatabases",
+        "glue:DeleteDatabase",
+        "glue:CreateTable",
+        "glue:GetTable",
+        "glue:GetTables",
+        "glue:UpdateTable",
+        "glue:DeleteTable"
+      ],
+      "Resource": [
+        "arn:aws:glue:REGION:ACCOUNT_ID:catalog",
+        "arn:aws:glue:REGION:ACCOUNT_ID:database/iceberg_demo",
+        "arn:aws:glue:REGION:ACCOUNT_ID:table/iceberg_demo/*"
+      ]
+    },
+    {
+      "Sid": "WarehouseObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::BUCKET_NAME/warehouse/*"
+    },
+    {
+      "Sid": "WarehouseList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::BUCKET_NAME"
+    }
+  ]
+}
+```
+
+Replace the following:
+
+- `REGION`: the AWS Region of your Glue Data Catalog, for example `us-east-1`.
+- `ACCOUNT_ID`: your 12-digit AWS account ID.
+- `BUCKET_NAME`: the name of your S3 bucket.
+
+The policy limits Glue access to the `iceberg_demo` database and limits S3 access to the `warehouse/` prefix. This keeps the tutorial from touching other data in your account.
+
+## Start Spark SQL with a Glue-backed Iceberg catalog
+
+Run the following command to start the Spark SQL shell. Spark downloads the two Iceberg packages from Maven Central the first time you run it.
+
+```bash
+spark-sql \
+  --packages org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.12.0,org.apache.iceberg:iceberg-aws-bundle:1.12.0 \
+  --conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions \
+  --conf spark.sql.catalog.lake=org.apache.iceberg.spark.SparkCatalog \
+  --conf spark.sql.catalog.lake.type=glue \
+  --conf spark.sql.catalog.lake.warehouse=s3://BUCKET_NAME/warehouse \
+  --conf spark.sql.catalog.lake.io-impl=org.apache.iceberg.aws.s3.S3FileIO \
+  --conf spark.sql.defaultCatalog=lake
+```
+
+Replace `BUCKET_NAME` with the name of your S3 bucket.
+
+The command sets the following properties:
+
+| Property | What it does |
+| --- | --- |
+| `spark.sql.extensions` | Adds Iceberg SQL support for statements such as `UPDATE`. |
+| `spark.sql.catalog.lake` | Creates a Spark catalog named `lake` that Iceberg manages. |
+| `spark.sql.catalog.lake.type` | Stores table pointers in the AWS Glue Data Catalog. |
+| `spark.sql.catalog.lake.warehouse` | Sets the S3 location where new tables store their files. |
+| `spark.sql.catalog.lake.io-impl` | Reads and writes files with Iceberg's native S3 client. |
+| `spark.sql.defaultCatalog` | Makes `lake` the default, so table names don't need a catalog prefix. |
+
+Keep both package versions the same. A version mismatch between the runtime and the AWS bundle causes class-loading errors.
+
+## Create a namespace and a table
+
+1. Create a namespace. In the Glue Data Catalog, an Iceberg namespace is a Glue database.
+
+    ```sql
+    CREATE NAMESPACE IF NOT EXISTS iceberg_demo;
+    ```
+
+2. Create a table that's partitioned by day:
+
+    ```sql
+    CREATE TABLE iceberg_demo.trips (
+      trip_id     BIGINT,
+      pickup_ts   TIMESTAMP,
+      city        STRING,
+      distance_km DOUBLE,
+      fare_usd    DECIMAL(10, 2)
+    )
+    USING iceberg
+    PARTITIONED BY (days(pickup_ts));
+    ```
+
+    The `days(pickup_ts)` clause uses Iceberg hidden partitioning. Iceberg derives the partition value from `pickup_ts`, so queries that filter on `pickup_ts` skip unneeded files without a separate date column.
+
+3. Verify that the table exists:
+
+    ```sql
+    SHOW TABLES IN iceberg_demo;
+    ```
+
+    The output lists `trips`. Iceberg stores the table's files under `s3://BUCKET_NAME/warehouse/iceberg_demo.db/trips/`.
+
+## Load and query data
+
+1. Insert three rows:
+
+    ```sql
+    INSERT INTO iceberg_demo.trips VALUES
+      (1, TIMESTAMP '2026-12-01 08:15:00', 'Bengaluru', 12.4, 6.10),
+      (2, TIMESTAMP '2026-12-01 09:40:00', 'Seattle', 8.2, 18.75),
+      (3, TIMESTAMP '2026-12-02 18:05:00', 'Bengaluru', 3.1, 2.40);
+    ```
+
+2. Query the total fare by city:
+
+    ```sql
+    SELECT city, COUNT(*) AS trips, SUM(fare_usd) AS total_fare_usd
+    FROM iceberg_demo.trips
+    GROUP BY city
+    ORDER BY city;
+    ```
+
+    The output is similar to the following:
+
+    ```
+    Bengaluru  2  8.50
+    Seattle    1  18.75
+    ```
+
+3. Correct the fare for trip 1:
+
+    ```sql
+    UPDATE iceberg_demo.trips SET fare_usd = 7.00 WHERE trip_id = 1;
+    ```
+
+    Each committed write, including this update, creates a new table snapshot.
+
+## Query an earlier version of the table
+
+Iceberg keeps earlier snapshots until you expire them, so you can read the table as it was before the update.
+
+1. List the table's snapshots:
+
+    ```sql
+    SELECT snapshot_id, committed_at, operation
+    FROM iceberg_demo.trips.snapshots
+    ORDER BY committed_at;
+    ```
+
+    The output shows two snapshots. The `operation` value is `append` for the insert and `overwrite` for the update.
+
+2. Copy the `snapshot_id` of the first snapshot.
+
+3. Query trip 1 as it was in that snapshot:
+
+    ```sql
+    SELECT trip_id, fare_usd
+    FROM iceberg_demo.trips VERSION AS OF SNAPSHOT_ID
+    WHERE trip_id = 1;
+    ```
+
+    Replace `SNAPSHOT_ID` with the ID that you copied. The query returns the original fare, `6.10`. A query without `VERSION AS OF` returns the current fare, `7.00`.
+
+To query by time instead of by ID, use a timestamp between the two commits, for example `TIMESTAMP AS OF '2026-12-08 10:00:00'`.
+
+## Clean up
+
+To avoid storage charges, delete the resources that you created:
+
+1. Drop the table and delete its files:
+
+    ```sql
+    DROP TABLE iceberg_demo.trips PURGE;
+    ```
+
+    Without `PURGE`, the statement removes the table from the Glue Data Catalog but leaves its data and metadata files in S3.
+
+2. Drop the namespace:
+
+    ```sql
+    DROP NAMESPACE iceberg_demo;
+    ```
+
+3. Exit the shell by entering `exit;`.
+
+## Troubleshooting
+
+| Error or symptom | Cause | Fix |
+| --- | --- | --- |
+| `Unable to load region` | The AWS SDK can't find a Region. | Set the `AWS_REGION` environment variable, and then restart the shell. |
+| `AccessDeniedException` from Glue | The identity lacks a Glue action, or AWS Lake Formation governs the catalog. | Check the policy in Grant IAM permissions. If Lake Formation is on, grant the identity Lake Formation permissions on `iceberg_demo`. |
+| `Access Denied` (403) from S3 | The identity can't write to the warehouse prefix, or the bucket uses an AWS KMS key that the identity can't use. | Check the S3 statements in the policy. For KMS-encrypted buckets, allow `kms:GenerateDataKey` and `kms:Decrypt` on the key. |
+| `ClassNotFoundException` for a `software.amazon.awssdk` class | The AWS bundle is missing or its version differs from the runtime. | Pass both packages with the same version. |
+| `UPDATE TABLE is not supported temporarily` | Spark is running without the Iceberg SQL extensions. | Add `spark.sql.extensions` as shown in the start command. |
+
+## What's next
+
+- Keep tables fast and storage costs low with Iceberg maintenance procedures such as `expire_snapshots` and `rewrite_data_files`.
+- Query the same table from other engines that read Glue-registered Iceberg tables, such as Amazon Athena.
+
+## References
+
+- [Apache Iceberg: AWS integrations](https://iceberg.apache.org/docs/latest/aws/)
+- [Apache Iceberg: Spark queries](https://iceberg.apache.org/docs/latest/spark-queries/)
+- [Apache Iceberg releases](https://iceberg.apache.org/releases/)
+- [AWS Prescriptive Guidance: Working with Iceberg in AWS Glue](https://docs.aws.amazon.com/prescriptive-guidance/latest/apache-iceberg-on-aws/iceberg-glue.html)
+
+*Writing sample by Kamal Raj, written to the Google developer documentation style guide.*

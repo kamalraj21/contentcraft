@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <Layout
   title="Writing Samples — Kamal Raj"
-  description="Two representative samples of Kamal Raj's developer documentation: a task-oriented get-started guide and a REST API reference, both authored at Intel."
+  description="Representative samples of Kamal Raj's developer documentation: a get-started guide and a REST API reference authored at Intel, and a data lake tutorial on Apache Iceberg, Amazon S3, and AWS Glue."
 >
   <main class="ws cds-section" style="padding-top:120px;">
     <div class="cds-container ws__wrap">
@@ -17,7 +17,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           Case studies show how I think; these show how I write. Two representative excerpts from developer
           documentation I authored at Intel: a task-oriented get-started guide and a REST API reference.
           The original pages have since been retired from intel.com as the product lines evolved, so the
-          excerpts are reproduced here with identifying keys and credentials removed. Full samples available on request.
+          excerpts are reproduced here with identifying keys and credentials removed. A third sample, a data lake tutorial on Apache Iceberg and the AWS Glue Data Catalog, follows the Google developer documentation style guide. Full samples available on request.
         </p>
       </header>
 
@@ -106,6 +106,18 @@ docker ps                          # confirm containers are up
           <h3>Stop a pipeline</h3>
           <p><strong>DELETE</strong> <code>/pipelines/&#123;instance_id&#125;</code> stops a running or queued instance. <code>404 Not Found</code> if the instance does not exist.</p>
         </div>
+      </article>
+
+      <!-- Sample 3 -->
+      <article class="ws__sample" data-reveal>
+        <div class="ws__meta">
+          <span class="tag">Tutorial</span>
+          <span class="tag">Data lake</span>
+          <span class="ws__origin mono">Apache Iceberg · Amazon S3 · AWS Glue · Spark SQL</span>
+        </div>
+        <h2 class="ws__title">Create an Apache Iceberg table on Amazon S3 with the AWS Glue Data Catalog</h2>
+        <p class="ws__why">Why this one: a complete data lake tutorial written to the Google developer documentation style guide. It covers prerequisites and a least-privilege IAM policy, a Glue-backed catalog configuration explained property by property, table creation with hidden partitioning, time travel, cleanup, and troubleshooting.</p>
+        <p><a href={`${base}/blog/iceberg-tables-on-s3-with-glue/`} class="cds-link">Read the full tutorial →</a></p>
       </article>
 
       <div class="ws__back" data-reveal>
