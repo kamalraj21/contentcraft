@@ -1,6 +1,9 @@
 {
   "name": "contentcraft",
   "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Kamal Raj <kamal.raj2181@gmail.com>",
   "type": "module",
   "scripts": {
     "dev": "astro dev",
